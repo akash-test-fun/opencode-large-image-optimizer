@@ -1,5 +1,23 @@
 # opencode-large-image-optimizer
 
+> **Fork note (akash-test-fun):** This fork carries two fixes pending upstream merge.
+>
+> 1. Replace inline CJS `require("node:fs"|"node:path"|"node:os")` with top-of-module ESM
+>    `import * as ... from "node:..."`. Without this, the published `dist/plugin.mjs` throws
+>    `Dynamic require of "fs" is not supported` when opencode loads it under a strict ESM
+>    loader (the bundler emits a `__require` shim that throws at runtime).
+> 2. Make the `sharp` peer-dependency-missing case fail loudly via `console.error` once,
+>    in addition to the existing silent file log. Addresses upstream issue
+>    [#1](https://github.com/kargnas/opencode-large-image-optimizer/issues/1).
+>
+> Upstream PR: see the open PR against `kargnas/opencode-large-image-optimizer`. When merged
+> and published, switch back to the upstream `opencode-large-image-optimizer@latest`.
+>
+> **Local dev note:** `sharp` is a `peerDependency` (per upstream design). To run this fork
+> locally you must install it inside the plugin directory: `npm install sharp`. Otherwise
+> the plugin will log `[image-optimizer] sharp not installed — plugin disabled` and
+> no-op.
+
 OpenCode plugin that automatically optimizes oversized images before they hit model APIs.
 
 It prevents common image-related failures by cropping images over 8000px and converting very large files to JPEG, reducing request payload size and context window pressure.
